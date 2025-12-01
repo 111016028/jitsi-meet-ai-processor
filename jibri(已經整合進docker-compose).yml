@@ -61,7 +61,10 @@ services:
             - XMPP_PORT
             - XMPP_RECORDER_DOMAIN
             - XMPP_TRUST_ALL_CERTS
-        depends_on:
-            - jicofo
         networks:
             meet.jitsi:
+
+networks:
+    meet.jitsi:
+        external:
+            name: docker-jitsi-meet_meet.jitsi
