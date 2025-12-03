@@ -522,6 +522,7 @@ services:
         volumes:
             - ${CONFIG}/jibri:/config:Z
             - ${CONFIG}/jibri/recordings:/config/recordings:Z
+            - ./jibri/cleanup-old-recordings.sh:/usr/local/bin/cleanup-old-recordings.sh:ro
         shm_size: '2gb'
         cap_add:
             - SYS_ADMIN
