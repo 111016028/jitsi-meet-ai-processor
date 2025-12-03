@@ -4,17 +4,27 @@
   ],
   "exclude": [
     "**/__pycache__",
-    "**/node_modules"
+    "**/node_modules",
+    "venv",
+    ".venv"
   ],
-  "pythonVersion": "3.13",
-  "pythonPlatform": "Windows",
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "pythonVersion": "3.12",
+      "pythonPlatform": "Linux",
+      "extraPaths": [
+        "./venv/lib/python3.12/site-packages"
+      ]
+    }
+  ],
   "typeCheckingMode": "basic",
-  "reportMissingImports": "none",
+  "reportMissingImports": "warning",
   "reportMissingTypeStubs": false,
   "reportUnknownMemberType": "none",
   "reportUnknownArgumentType": "none",
   "reportUnknownVariableType": "none",
   "venvPath": ".",
-  "venv": ".venv"
+  "venv": "venv"
 }
 

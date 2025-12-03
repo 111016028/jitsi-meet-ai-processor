@@ -6,8 +6,7 @@ from typing import Callable, Optional
 
 import whisper
 
-from config import WHISPER_MODEL, ENABLE_PUNCTUATION, PUNCTUATION_MODEL
-from .punctuation_service import PunctuationService
+from config import WHISPER_MODEL
 
 
 class TranscriptionService:
@@ -22,7 +21,6 @@ class TranscriptionService:
         """
         self.whisper_model = whisper_model
         self._model: Optional[whisper.Whisper] = None
-        self._punctuation_service: Optional[PunctuationService] = None
     
     def _get_model(self) -> whisper.Whisper:
         """取得 Whisper 模型（延遲載入）"""
@@ -86,22 +84,6 @@ class TranscriptionService:
                 transcript_text = text_content.strip()
             else:
                 transcript_text = str(text_content).strip()
-            
-            # 添加標點符號（如果啟用）
-            if ENABLE_PUNCTUATION and transcript_text:
-                try:
-                    if callback_info:
-                        callback_info("正在為文本添加標點符號...")
-                    if self._punctuation_service is None:
-                        self._punctuation_service = PunctuationService(PUNCTUATION_MODEL)
-                    transcript_text = self._punctuation_service.add_punctuation(transcript_text)
-                    if callback_info:
-                        callback_info("標點符號添加完成")
-                except Exception as e:
-                    warning_msg = f"標點恢復處理失敗：{e}，使用原始文本"
-                    if callback_info:
-                        callback_info(warning_msg)
-                    # 繼續使用原始文本，不中斷流程
             
             # 儲存轉錄結果
             try:

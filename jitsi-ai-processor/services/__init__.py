@@ -3,7 +3,7 @@
 """
 from .transcription_service import TranscriptionService
 from .summary_service import SummaryService
-from .punctuation_service import PunctuationService
+from .simple_chat_service import SimpleChatService
 
-__all__ = ["TranscriptionService", "SummaryService", "PunctuationService"]
+__all__ = ["TranscriptionService", "SummaryService", "SimpleChatService"]
 

@@ -11,8 +11,6 @@ RECORDINGS_DIR = Path(os.getenv("RECORDINGS_DIR", "/recordings"))
 # AI 模型配置
 MODEL_NAME = "gemini-2.5-flash"
 WHISPER_MODEL = "small"
-PUNCTUATION_MODEL = os.getenv("PUNCTUATION_MODEL", "yeyupiaoling/PunctuationModel")
-ENABLE_PUNCTUATION = os.getenv("ENABLE_PUNCTUATION", "true").lower() == "true"
 
 # 摘要提示詞
 INSTRUCTIONS = """

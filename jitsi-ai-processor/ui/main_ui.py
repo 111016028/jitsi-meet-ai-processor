@@ -6,7 +6,7 @@ from typing import Optional
 
 import streamlit as st
 
-from services import SummaryService, TranscriptionService
+from services import SimpleChatService, SummaryService, TranscriptionService
 from ui.file_selector import FileSelector
 
 
@@ -28,6 +28,20 @@ class MainUI:
         self.transcription_service = transcription_service
         self.summary_service = summary_service
         self.file_selector = FileSelector()
+        
+        # 初始化 session state
+        if "chat_service" not in st.session_state:
+            st.session_state.chat_service = None
+        if "chat_messages" not in st.session_state:
+            st.session_state.chat_messages = []
+        if "transcript" not in st.session_state:
+            st.session_state.transcript = None
+        if "summary" not in st.session_state:
+            st.session_state.summary = None
+        if "api_key" not in st.session_state:
+            st.session_state.api_key = None
+        if "selected_file_stem" not in st.session_state:
+            st.session_state.selected_file_stem = None
     
     def render_header(self) -> None:
         """渲染頁面標題"""
@@ -128,6 +142,80 @@ class MainUI:
             mime="text/markdown"
         )
     
+    def render_chat_interface(
+        self,
+        api_key: str,
+        transcript: str,
+        summary: str
+    ) -> None:
+        """
+        渲染聊天介面
+        
+        Args:
+            api_key: Gemini API Key
+            transcript: 會議逐字稿
+            summary: 會議摘要
+        """
+        st.markdown("---")
+        st.subheader("💬 會議內容問答")
+        
+        # 初始化聊天服務
+        if st.session_state.chat_service is None:
+            try:
+                chat_service = SimpleChatService()
+                chat_service.initialize(
+                    api_key,
+                    transcript,
+                    summary,
+                    callback_error=self._error_callback
+                )
+                st.session_state.chat_service = chat_service
+                st.session_state.chat_messages = []
+            except Exception as e:
+                st.error(f"初始化聊天服務失敗：{e}")
+                return
+        
+        # 顯示對話歷史
+        chat_container = st.container()
+        with chat_container:
+            for message in st.session_state.chat_messages:
+                role = message["role"]
+                content = message["content"]
+                if role == "user":
+                    with st.chat_message("user"):
+                        st.write(content)
+                else:
+                    with st.chat_message("assistant"):
+                        st.write(content)
+        
+        # 重置對話按鈕
+        col1, col2 = st.columns([1, 5])
+        with col1:
+            if st.button("🔄 重置對話", use_container_width=True):
+                if st.session_state.chat_service:
+                    st.session_state.chat_service.reset_chat()
+                st.session_state.chat_messages = []
+                st.rerun()
+        
+        # 使用者輸入
+        user_input = st.chat_input("請輸入您的問題...")
+        
+        if user_input:
+            # 顯示使用者訊息
+            st.session_state.chat_messages.append({"role": "user", "content": user_input})
+            
+            # 獲取 AI 回應
+            try:
+                with st.spinner("正在思考..."):
+                    response = st.session_state.chat_service.send_message(
+                        user_input,
+                        callback_error=self._error_callback
+                    )
+                    st.session_state.chat_messages.append({"role": "assistant", "content": response})
+                    st.rerun()
+            except Exception as e:
+                st.error(f"發送訊息失敗：{e}")
+    
     def _info_callback(self, message: str) -> None:
         """包裝 st.info 以符合回調函數類型要求"""
         st.info(message)
@@ -214,6 +302,12 @@ class MainUI:
                 st.error("❌ 請輸入 Google Gemini API Key")
                 return
             
+            # 重置聊天服務（選擇新檔案時）
+            st.session_state.chat_service = None
+            st.session_state.chat_messages = []
+            st.session_state.transcript = None
+            st.session_state.summary = None
+            
             # 顯示選中的檔案資訊
             st.info(f"📹 選中的檔案：{selected_file_path.name}")
             
@@ -223,9 +317,46 @@ class MainUI:
                 api_key
             )
             
-            if summary:
+            if summary and transcript:
+                # 保存到 session_state
+                st.session_state.transcript = transcript
+                st.session_state.summary = summary
+                st.session_state.api_key = api_key
+                st.session_state.selected_file_stem = selected_file_path.stem
+                
                 self.render_summary_report(
                     summary,
                     selected_file_path.stem
+                )
+                
+                # 顯示聊天介面
+                self.render_chat_interface(
+                    api_key,
+                    transcript,
+                    summary
+                )
+        
+        # 如果已經有摘要和逐字稿，顯示它們（用於頁面重新渲染後保持狀態）
+        elif st.session_state.summary and st.session_state.transcript:
+            # 顯示選中的檔案資訊
+            if st.session_state.selected_file_stem:
+                st.info(f"📹 已分析的檔案：{st.session_state.selected_file_stem}")
+            
+            # 顯示轉錄預覽
+            self.render_transcript_preview(st.session_state.transcript)
+            
+            # 顯示摘要報告
+            if st.session_state.selected_file_stem:
+                self.render_summary_report(
+                    st.session_state.summary,
+                    st.session_state.selected_file_stem
+                )
+            
+            # 顯示聊天介面
+            if st.session_state.api_key:
+                self.render_chat_interface(
+                    st.session_state.api_key,
+                    st.session_state.transcript,
+                    st.session_state.summary
                 )
 
