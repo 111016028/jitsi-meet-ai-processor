@@ -5,3 +5,21 @@ docker-compose.override.yml
 log-analyser/grafana
 **/.DS_Store
 **/.idea
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+dist/
+build/
+
+# Runtime files and test files
+jitsi-ai-processor/recordings/
+jitsi-ai-processor/紀錄/
