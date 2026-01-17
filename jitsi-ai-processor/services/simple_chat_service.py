@@ -5,7 +5,7 @@ from typing import Callable, Optional
 
 import google.generativeai as genai  # type: ignore
 
-from config import MODEL_NAME
+from config import MODEL_NAME, CHAT_SYSTEM_INSTRUCTION_TEMPLATE
 
 
 class SimpleChatService:
@@ -36,16 +36,10 @@ class SimpleChatService:
         Returns:
             str: 系統指令文字
         """
-        return f"""你是一個專業的會議助手。
-以下是這場會議的【完整逐字稿】：
-{transcript_text}
-
-以下是這場會議的【摘要與重點】：
-{summary_text}
-
-請根據上述資訊回答使用者的問題。如果資訊不在會議內容中，請誠實告知。
-請用繁體中文回答。
-"""
+        return CHAT_SYSTEM_INSTRUCTION_TEMPLATE.format(
+            transcript_text=transcript_text,
+            summary_text=summary_text
+        )
     
     def initialize(
         self,

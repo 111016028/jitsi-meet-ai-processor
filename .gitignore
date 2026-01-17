@@ -23,3 +23,11 @@ build/
 # Runtime files and test files
 jitsi-ai-processor/recordings/
 jitsi-ai-processor/紀錄/
+
+# Local progress notes (do not track)
+4.4-生成式AI摘要與問答技術實作.md
+4.5 使用者介面實作.md
+專案結構分析報告.md
+技術選型與實作分析.md
+系統架構與錄影實作設定.md
+自動化轉錄與優化實作細節.md
